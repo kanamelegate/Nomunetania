@@ -1,0 +1,7 @@
+# 第2章。@next chapter2 でここに来ます。
+
+@bgm stop
+@show sakura smile center
+さくら「ここからは chapter2.txt の内容だよ。」
+ファイルを分けると、章ごとに管理しやすくなる。
+@end

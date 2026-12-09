@@ -1,0 +1,33 @@
+# サンプルシナリオ。書き方は SCENARIO_GUIDE.md を見てください。
+# 「#」で始まる行はメモ（ゲームには出ません）。
+
+@bgm calm
+@bg classroom
+@show sakura normal left
+さくら「おはよう！　今日は早いね。」
+いつもより少しだけ早く、教室に着いた。
+
+@show sakura smile left
+さくら「ねえ、放課後ひま？」
+
+@choice
+- 「ひまだよ」と答える -> yes
+- 「ごめん、用事がある」と断る -> no
+
+*yes
+@se chime
+さくら「やった！　じゃあ屋上で待ってるね。」
+@jump after
+
+*no
+@show sakura sad left
+さくら「そっか……また今度ね。」
+
+*after
+@hide sakura
+@wait 1
+@bg evening
+放課後の空は、少しだけオレンジ色だった。
+
+# 別のファイル（scenario/chapter2.txt）へ進む
+@next chapter2
