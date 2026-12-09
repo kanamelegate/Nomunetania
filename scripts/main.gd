@@ -40,6 +40,7 @@ var _shown_index := 0     # 今画面に出ているセリフ／選択肢の命�
 var _bg := ""
 var _charas := {}         # キャラ名 -> {"expr": 表情, "pos": 位置}
 var _bgm := ""
+var _vars := {}           # 記録（@set / @add で変わる値）
 
 # ---- 進行の状態 ----
 var _running := false
@@ -340,6 +341,7 @@ func _reset_state() -> void:
 	_bg_front.modulate.a = 1.0
 	_bgm = ""
 	_bgm_player.stop()
+	_vars.clear()
 	_clear_choices()
 	_name_label.text = ""
 	_text_label.text = ""
@@ -462,6 +464,16 @@ func _step() -> void:
 					return
 			"jump":
 				_index = _scenarios[_file]["labels"].get(c["label"], _index)
+			"set":
+				_vars[c["name"]] = c["value"]
+			"add":
+				_vars[c["name"]] = int(_vars.get(c["name"], 0)) + int(c["value"])
+			"if_jump":
+				if _check(c["cond"]):
+					_index = _scenarios[_file]["labels"].get(c["label"], _index)
+			"unless_jump":
+				if not _check(c["cond"]):
+					_index = _scenarios[_file]["labels"].get(c["label"], _index)
 			"next":
 				if not _enter_file(c["target"], c["label"]):
 					return
@@ -473,6 +485,20 @@ func _step() -> void:
 		if err != "":
 			_show_error("%s（%s %d行目）" % [err, c["file"], c["line"]])
 			return
+
+
+## @if の条件を今の記録で判定する
+func _check(cond: Dictionary) -> bool:
+	var v := int(_vars.get(cond["name"], 0))
+	var n := int(cond["value"])
+	match cond["op"]:
+		"==": return v == n
+		"!=": return v != n
+		">=": return v >= n
+		"<=": return v <= n
+		">": return v > n
+		"<": return v < n
+	return false
 
 
 func _show_end() -> void:
@@ -709,6 +735,7 @@ func _save_game(slot: int) -> void:
 		"bg": _bg,
 		"charas": _charas,
 		"bgm": _bgm,
+		"vars": _vars,
 		"text": snippet,
 		"time": Time.get_datetime_string_from_system(false, true),
 	}
@@ -732,6 +759,10 @@ func _load_game(slot: int) -> void:
 	if not _enter_file(str(data.get("file", "")), ""):
 		return
 	_index = int(data.get("index", 0))
+	var saved_vars = data.get("vars", {})
+	if saved_vars is Dictionary:
+		for key in saved_vars:
+			_vars[key] = int(saved_vars[key])
 	var bg := str(data.get("bg", ""))
 	if bg != "":
 		_set_bg(bg, 0.0)
